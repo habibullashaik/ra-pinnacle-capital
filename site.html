@@ -1,0 +1,106 @@
+<!doctype html><html lang="en" class="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RA Pinnacle Capital Pvt. Ltd.</title>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@700;800&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--x:0;--char:#0A1830;--green:#0A1830;--red:#D4AF37;--gold:#EAD07A;--bg:#F5F7FB;--fg:#0A1830;--card:#ffffff}
+:root.dark{--bg:#0A1830;--fg:#EAF0FA;--card:#11254A}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--fg);font:500 16px/1.6 Manrope,sans-serif}
+h1,h2,h3{font-family:'Bodoni Moda',serif;line-height:1.1}h2{font-size:clamp(28px,5vw,44px);margin-bottom:16px}
+header{position:sticky;top:0;z-index:5;background:var(--green);color:#EAD07A;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:12px 4%;border-bottom:2px solid var(--red)}
+header b{font:800 20px 'Bodoni Moda',serif;margin-right:auto}nav{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:14px}
+a{color:inherit;text-decoration:none}nav a:hover{color:#D4AF37}details{position:relative}summary{cursor:pointer}
+details div{position:absolute;top:30px;left:0;background:var(--green);border:1px solid var(--red);padding:10px 14px;min-width:190px;z-index:6}details div a{display:block;padding:5px 0}
+.btn,button{font:700 14px Manrope,sans-serif;background:var(--red);color:#221a12;border:1px solid var(--red);border-radius:30px;padding:10px 20px;cursor:pointer;display:inline-block;transition:transform .2s}
+.btn:hover,button:hover{transform:translateY(-2px)}.ghost{background:transparent;border-color:#EAD07A88;color:#EAD07A}
+.hero{position:relative;overflow:hidden;background:linear-gradient(105deg,var(--green) 55%,#D4AF37);color:#EAD07A;padding:80px 6% 90px;min-height:440px}
+canvas{position:absolute;right:0;top:0;width:65%;height:100%;opacity:.45;mask-image:linear-gradient(90deg,transparent,#000 50%)}
+.hero *:not(canvas){position:relative}.hero h1{font-size:clamp(52px,11vw,128px);text-transform:uppercase}.hero h1 span{display:block;color:var(--red);font-size:1.25em;animation:in .9s both}
+.hero p{margin:16px 0 24px;max-width:44ch}@keyframes in{from{opacity:0;transform:translateX(-40px)}}
+main{max-width:1100px;margin:auto;padding:36px 4% 90px;min-height:50vh}.page{animation:in .5s both}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:16px 0}
+.card{background:var(--card);border-top:4px solid var(--red);border-radius:4px;padding:22px;box-shadow:0 8px 24px #0002;transition:transform .2s}.card:hover{transform:translateY(-6px)}
+input,textarea,select{width:100%;padding:11px;margin:6px 0;font:inherit;border:1px solid #8886;background:var(--card);color:var(--fg)}
+footer{background:var(--char);color:#EAD07A;padding:28px 6% 90px;font-size:13px}
+.float{position:fixed;left:14px;bottom:14px;display:flex;gap:8px;z-index:7}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hero{text-align:center}.hero p{margin-inline:auto}.hero h1{font-size:clamp(34px,6vw,70px);text-transform:none}.hero h1 span{font-size:1em;font-style:italic;color:#EAD07A}canvas{width:100%;opacity:.2;mask-image:none}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 40px;margin-top:36px}.stats b{display:block;font:800 22px 'Bodoni Moda',serif;color:#EAD07A}
+.tick{background:#0A1830;color:#EAD07A;overflow:hidden;white-space:nowrap;padding:9px 0;border-block:2px solid #D4AF37}.tick div{display:inline-block;animation:run 30s linear infinite}@keyframes run{to{transform:translateX(-50%)}}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #8886;text-align:left}.scroll{overflow-x:auto}
+</style></head><body>
+<header><b><span class="logo"><img src="/static/logo.png" alt=""><span>RA PINNACLE CAPITAL<small>PVT. LTD.</small></span></span></b><nav>
+<a href="#home">Home</a><a href="#about">About</a>
+<details><summary>Research services</summary><div id="menu"></div></details>
+<a href="#pricing">Pricing</a><a href="#blog">Blog</a><a href="#payments">Payments</a><a href="#charter">Investor charter</a><a href="#coverage">Market coverage</a>
+<details><summary>Member zone</summary><div><a href="#dashboard">Member dashboard</a><a href="#kyc">Online KYC</a><a href="#risk">Risk profiler</a></div></details>
+<a href="#contact">Contact</a><a href="/logout">Log out</a><button class="ghost" id="theme">Light</button><a class="btn" href="#contact">Talk to research team</a></nav></header>
+<div class="hero"><canvas id="c" aria-hidden="true"></canvas><h1>Precision market research.<span>Built for disciplined traders.</span></h1><p>Technical analysis and derivatives data across equity, stock options, index derivatives, commodities and currency.</p><a class="btn" href="#coverage">Explore research services</a> <a class="btn ghost" href="#contact">Enquire now</a>
+<div class="stats"><div><b>7 segments</b>Equity to forex</div><div><b>Risk first</b>Stop loss in each report</div><div><b>Data led</b>Price, volume, open interest</div><div><b>No promises</b>No assured returns</div></div></div>
+<div class="tick" aria-hidden="true"><div id="tick"></div></div>
+<main id="view"></main>
+__FOOT__
+<div class="float"><a class="btn" href="#contact">Enquire now</a></div>
+<script>
+/* EDIT THESE */
+const CO=__CO__,ME=__ME__;
+window.PNL=ME.trades;
+const E=v=>String(v??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const T=(h,r)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}`).join('')}</tr>${r.map(a=>`<tr>${a.map(x=>`<td>${E(x)}`).join('')}</tr>`).join('')||'<tr><td>Nothing yet</tr>'}</table></div>`;
+const SEG={"index-infinity":["Index Infinity","NIFTY Index Option","Option-chain positioning, market structure, volatility and scenarios."],
+"stock-cash":["Stock cash","Company shares","Trend, results, volume and key levels."],"stock-futures":["Stock futures","Single-share futures","Open interest, rollover and margin."],
+"stock-options":["Stock options","Share calls and puts","Option chain, implied volatility and event risk."],"index-futures":["Index futures","Index futures","Breadth, key levels and global cues."],
+"commodity":["Commodity market","Gold, silver, crude, gas","Global prices, inventories and currency effect."],"forex":["Forex market","Exchange-traded currency derivatives","Rate decisions, data and permitted INR pairs."]};
+const $=i=>document.getElementById(i),wa=(t,l)=>`<button data-msg="${t}">${l}</button>`;
+const cards=a=>'<div class="grid">'+a.map(x=>`<div class="card"><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join("")+'</div>';
+const segs=()=>cards(Object.entries(SEG).map(([k,v])=>[`<a href="#${k}">${v[0]}</a>`,v[2]]));
+const Q=["How long have you traded?","How much loss can you bear?","How stable is your income?"],O=[["Under 1 year","1 to 3 years","Over 3 years"],["Very little","Some","A large part of this money"],["Unstable","Fairly stable","Very stable"]];
+const P={
+home:()=>'<div data-pnl></div>'+cards([["Know your risk","F&amp;O losses can be large and fast."],["Education first","Read each report before acting."],["No guaranteed returns","Targets are views, not promises."]])+"<h2>Our research services</h2>"+segs()+"<h2>How it works</h2>"+cards([["Know your risk","Complete the risk profiler."],["Verify yourself","Finish KYC with our team."],["Read the research","Each report states targets, stop loss and risks."]]),
+about:()=>`<h2>About us</h2><p>${CO.name} is a market research and trade analysis company. We put the risk beside every target and leave the decision with you.</p>`+cards([["Director",CO.director],["Office",CO.address],["Our approach","Price, volume, derivatives data and events."]]),
+coverage:()=>"<h2>Market coverage</h2>"+segs(),
+pricing:()=>"<h2>Pricing</h2>"+cards(["Monthly","Quarterly","Yearly"].map(n=>[n,"Fee shared on request.<br><br>"+wa("I want the "+n+" plan","Buy now")])),
+blog:()=>"<h2>Blog</h2>"+cards([["What is a stop loss?","A planned exit price that limits loss. A price gap can pass it."],["Option time value","It shrinks as expiry nears, even if the market is flat."],["Position size","Decide the loss you can accept, then pick the quantity."]]),
+payments:()=>"<h2>Payments</h2><p>Pay only by bank transfer or UPI to the company account. We never ask for your password or OTP.</p><p>"+wa("Please share payment details","Request payment details")+"</p>",
+charter:()=>`<h2>Investor charter</h2><p>Read SEBI's <a href="https://investor.sebi.gov.in/pdf/investor-charter/Registered%20Research%20Analysts.pdf" target="_blank" rel="noopener"><u>charter for research analysts</u></a>. Unresolved complaints can be filed on SEBI SCORES.</p>`,
+dashboard:()=>`<h2>Welcome, ${E(ME.name)}</h2><p>${E(ME.email)}, ${E(ME.phone)}</p><div data-pnl></div><h3>Your payments</h3>${T(["Date","Amount ₹","Note"],ME.pays)}<h3>Your trade records</h3>${T(["Date","Instrument","Side","Qty","Entry","Exit"],ME.trades)}`,
+kyc:()=>"<h2>Online KYC</h2><p>Keep your PAN and address proof ready. Our team will guide you through a secure process. Do not send documents until we confirm it.</p><p>"+wa("I want to start KYC","Start KYC")+"</p>",
+risk:()=>"<h2>Risk profiler</h2>"+Q.map((q,i)=>`<label>${q}<select class="rq">${O[i].map((o,j)=>`<option value="${j}">${o}</option>`).join("")}</select></label>`).join("")+'<button id="score">See my profile</button><h3 id="res" role="status"></h3><p>A rough guide only, not a formal suitability assessment.</p>',
+contact:()=>`<h2>Talk to us</h2><p>${CO.address}<br>${CO.phone?"+"+CO.phone:"Phone number coming soon"}</p><input id="nm" placeholder="Your name"><textarea id="ms" rows="3" placeholder="Your question"></textarea><button id="send">Send on WhatsApp</button>`};
+const send=t=>CO.phone?open(`https://wa.me/${CO.phone}?text=${encodeURIComponent(t)}`):alert("WhatsApp number not added yet.");
+function route(){const k=location.hash.slice(1)||"home",s=SEG[k];
+$("view").innerHTML='<div class="page">'+(s?`<p><a href="#home">Home</a> / Services / ${s[0]}</p><h2>${s[0]} research</h2><div class="grid"><div class="card"><h3>About this service</h3><p>${s[2]} Act only after weighing the research against your objectives and risk appetite.</p></div><div class="card"><h3>Segments covered</h3><p>Instrument: ${s[1]}<br>Recommendation: As per research report<br>Targets: Defined in each report<br>Stop loss: Defined in each report</p></div></div>${wa("I am interested in "+s[0],"Enquire now")}`:(P[k]||P.home)())+'</div>';
+document.querySelectorAll("details").forEach(d=>d.open=false);if(location.hash)$("view").scrollIntoView()}
+document.addEventListener("click",e=>{const t=e.target;if(t.dataset.msg)send(t.dataset.msg);if(t.id==="send")send(`I am ${$("nm").value}. ${$("ms").value}`);
+if(t.id==="score"){const n=[...document.querySelectorAll(".rq")].reduce((a,x)=>a+ +x.value,0);$("res").textContent=n<3?"Conservative":n<5?"Moderate":"Aggressive"}
+if(t.id==="theme")t.textContent=document.documentElement.classList.toggle("dark")?"Light":"Dark"});
+$("tick").textContent=Object.values(SEG).map(v=>v[0]).join("   ◆   ").concat("   ◆   ").repeat(4);
+$("menu").innerHTML=Object.entries(SEG).map(([k,v])=>`<a href="#${k}">${v[0]}</a>`).join("");
+addEventListener("hashchange",route);route();
+const c=$("c"),x=c.getContext("2d");let p=.5,o=0,b=[];const add=()=>{const a=p;p=Math.min(.8,Math.max(.2,p+(Math.random()-.5)*.13));b.push([a,p])};for(let i=0;i<100;i++)add();
+(function draw(){c.width=c.clientWidth;c.height=c.clientHeight;const H=c.height;o+=.3;if(o>=16){o=0;add();b.shift()}
+b.forEach(([a,n],i)=>{const X=i*16-o,t=H*(1-Math.max(a,n)),h=Math.max(2,H*Math.abs(n-a));x.fillStyle=n>a?"#EAD07A":"#D4AF37";x.fillRect(X,t,10,h);x.fillRect(X+4,t-10,2,h+20)});
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches)requestAnimationFrame(draw)})();
+</script><style>
+:root{--navy:#0A1830;--deep:#060D1C;--card2:#11254A;--gold:#D4AF37;--text:#EAF0FA}
+.logo{display:inline-flex;align-items:center;gap:8px;background:#F3F4F6;color:#0A1830;padding:6px 12px;border-radius:12px;font:800 14px/1.2 Manrope,sans-serif}
+.logo img{height:34px}.logo small{display:block;color:#A8861D;letter-spacing:2px;font-size:10px}
+.card{position:relative;overflow:hidden;transition:transform .35s,box-shadow .35s,opacity .7s,translate .7s}
+.card:hover{transform:translateY(-8px);box-shadow:0 14px 34px #d4af3740}
+.card::after,.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ffffff33 50%,transparent 65%);translate:-110% 0;transition:translate .7s;pointer-events:none}
+.card:hover::after,.btn:hover::after{translate:110% 0}.btn{position:relative;overflow:hidden}
+.reveal{opacity:0;translate:0 28px}.reveal.show{opacity:1;translate:0 0}
+.ft{background:linear-gradient(#0A1830,#060D1C);color:#9FB0CA;padding:48px 6% 100px;font-size:14px}
+.ft .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:32px}
+.ft h4{color:var(--gold);letter-spacing:2px;margin-bottom:12px}
+.ft a{display:block;color:#9FB0CA;text-decoration:none;padding:4px 0;transition:color .2s,translate .2s}
+.ft a:hover{color:var(--gold);translate:5px 0}.ft p{margin:12px 0}.ft .legal{border-top:1px solid #ffffff1f;padding-top:16px;margin-top:28px}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;translate:none}}
+</style>
+<script>
+(()=>{const io=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target)}}),{threshold:.1});
+const scan=()=>document.querySelectorAll('.card:not(.reveal)').forEach((e,i)=>{e.classList.add('reveal');e.style.transitionDelay=(i%3)*.08+'s';io.observe(e);
+e.addEventListener('transitionend',()=>e.style.transitionDelay='0s',{once:true})});
+scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})})();
+</script><style>header{background:#060D1Cee;backdrop-filter:blur(8px)}
+.hero{background:linear-gradient(120deg,#060D1C,#11254A,#0A1830,#1d3a6e);background-size:300% 300%;animation:flow 14s ease infinite}@keyframes flow{50%{background-position:100% 50%}}
+.hero h1 span{background:linear-gradient(90deg,#D4AF37,#FFF1B8,#D4AF37);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:in .9s both,shine 4s linear infinite}@keyframes shine{to{background-position:-200%}}</style><script src="/static/fx.js"></script></body></html>
