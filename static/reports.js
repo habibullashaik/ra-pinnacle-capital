@@ -11,6 +11,8 @@ header nav{display:none!important;width:100%;max-height:70vh;overflow-y:auto;fle
 .row{margin:12px 0}.row div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.row i{display:block;height:14px;border-radius:8px;margin-top:4px;animation:wide .9s ease backwards;transform-origin:left}@keyframes wide{from{transform:scaleX(0)}}
 .big{font-size:32px;font-weight:800;text-align:center;color:#D4AF37}
 .cols30{display:flex;align-items:flex-end;gap:3px;height:200px;margin-top:12px}.cols30 i{flex:1;min-width:0;border-radius:5px 5px 0 0;background:linear-gradient(#FFF1B8,#D4AF37 35%,#2F80ED);animation:tall 1s ease backwards;transform-origin:bottom}@keyframes tall{from{transform:scaleY(0)}}`;
+css.textContent+=`[data-period].rep,[data-daily].rep{background:#fff;color:#101828}[data-period] h3,[data-daily] h3{color:#101828!important}[data-period] button,[data-daily] button,[data-daily] input{color:#101828;color-scheme:light}
+.plot{overflow-x:auto;text-align:center}.plot svg text{font:12px Manrope,sans-serif;fill:#344054}.plot svg .bar{transform-box:fill-box;animation:tall .8s ease backwards}.key{text-align:center;color:#475467!important}.sum{text-align:center;font-size:22px;font-weight:800}`;
 document.head.append(css);
 const head=document.querySelector('header');
 if(head){const b=Object.assign(document.createElement('button'),{id:'menu',textContent:'☰',type:'button'});b.setAttribute('aria-label','Menu');
@@ -27,17 +29,36 @@ const money=v=>(v<0?'-':'+')+'₹'+Math.abs(v).toLocaleString('en-IN',{minimumFr
 const colr=v=>v<0?'#FF6B6B':'#3DDC97';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
 const pl=r=>r[5]==null?null:Math.round((r[5]-r[4])*r[3]*(r[2]==='Buy'?1:-1)*100)/100;
-const bars=list=>{const top=Math.max(1,...list.map(x=>Math.abs(x[1]||0)));return list.map(([n,v])=>`<div class="row"><div><span>${esc(n)}</span><b style="color:${v==null?'#9FB0CA':colr(v)}">${v==null?'Open':(v<0?'Loss ':'Profit ')+money(v)}</b></div><i style="width:${v==null?0:Math.max(2,Math.abs(v)/top*100)}%;background:${colr(v||0)}"></i></div>`).join('')};
+const short=v=>{const a=Math.abs(v),s=v<0?'-':'';return s+(a>=1e7?+(a/1e7).toFixed(2)+'Cr':a>=1e5?+(a/1e5).toFixed(2)+'L':a>=1e3?+(a/1e3).toFixed(1)+'K':+a.toFixed(0))};
+// list: [label, value or null (open trade), full name]
+function barChart(box,list){
+ const vals=list.map(x=>x[1]||0),rawHi=Math.max(0,...vals),rawLo=Math.min(0,...vals),raw=(rawHi-rawLo||1000)/5,p=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].find(m=>m*p>=raw)*p;
+ const hi=Math.ceil(rawHi/step)*step||(rawLo?0:step),lo=Math.floor(rawLo/step)*step;
+ const L=58,W=Math.max(box.clientWidth||320,L+list.length*(list.length===7&&list[0][0]==='Mon'?36:66)),H=320,Y=v=>24+(hi-v)/(hi-lo)*240,w=(W-L-8)/list.length,bw=Math.min(52,w*.62);
+ let s='';for(let v=lo;v<=hi+step/2;v+=step)s+=`<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="${Math.abs(v)<step/2?'#667085':'#E4E7EC'}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${short(v)}</text>`;
+ list.forEach(([n,v,full],i)=>{const x=L+w*i+w/2,h=v?Math.max(3,Math.abs(Y(v)-Y(0))):0,top=v<0?Y(0):Y(0)-h;
+  s+=`<g><title>${esc(full||n)}: ${v==null?'Open':money(v)}</title><rect class="bar" x="${x-bw/2}" y="${top}" width="${bw}" height="${h}" rx="3" fill="${v<0?'#F5222D':'#00B050'}" style="transform-origin:${v<0?'top':'bottom'};animation-delay:${i*80}ms"/><text x="${x}" y="${v<0?top+h+14:top-6}" text-anchor="middle" font-weight="700" style="fill:${v<0?'#C4101A':'#007A37'}">${v==null?'Open':v?short(v):'0'}</text><text x="${x}" y="${H-10}" text-anchor="middle">${esc(n.length>10?n.slice(0,9)+'…':n)}</text></g>`});
+ box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Profit and loss bar chart">${s}</svg>`;
+}
+const legend='<p class="key"><span style="color:#00B050">■</span> Profit &nbsp; <span style="color:#F5222D">■</span> Loss</p>';
+const total=v=>`<p class="sum" style="color:${v<0?'#C4101A':'#007A37'}">${v<0?'Net loss':'Net profit'} ${money(v)}</p>`;
+const closed=()=>(window.PNL||[]).map(r=>[r,pl(r)]).filter(x=>x[1]!=null);
 function period(el){
- let mode='week';const draw=()=>{const m={};(window.PNL||[]).forEach(r=>{const v=pl(r);if(v==null)return;let k=r[0].slice(0,7);
-   if(mode==='week'){const d=utc(r[0]);d.setUTCDate(d.getUTCDate()+(7-d.getUTCDay())%7);k='Week ending Sun '+day(d)}
-   m[k]=(m[k]||0)+v});
-  const l=Object.entries(m).sort((a,b)=>b[0].slice(-10).localeCompare(a[0].slice(-10))).slice(0,12);
-  el.innerHTML=`<h3>Overall report</h3><div class="tabs">${['week','month'].map(x=>`<button type="button" data-m="${x}" aria-pressed="${x===mode}">${x==='week'?'Weekly':'Monthly'}</button>`).join('')}</div>${bars(l)||'<p>No closed trades yet.</p>'}`;
-  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()})};draw()}
+ let mode='week',off=0;
+ const draw=()=>{let list,title;
+  if(mode==='week'){const m=utc(today());m.setUTCDate(m.getUTCDate()-(m.getUTCDay()+6)%7+off*7);
+   const days=[...Array(7)].map((_,i)=>day(new Date(+m+i*864e5)));
+   list=days.map((d,i)=>[['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i],closed().filter(x=>x[0][0]===d).reduce((a,x)=>a+x[1],0),d]);title=days[0]+' to '+days[6]}
+  else{const g={};closed().forEach(([r,v])=>{const k=r[0].slice(0,7);g[k]=(g[k]||0)+v});
+   list=Object.keys(g).sort().slice(-12).map(k=>[utc(k+'-01').toLocaleDateString('en-IN',{month:'short',year:'2-digit',timeZone:'UTC'}),g[k],k]);title='Last 12 months with trades'}
+  el.innerHTML=`<h3>${mode==='week'?'Weekly':'Monthly'} profit and loss</h3><div class="tabs">${['week','month'].map(x=>`<button type="button" data-m="${x}" aria-pressed="${x===mode}">${x==='week'?'Weekly':'Monthly'}</button>`).join('')}${mode==='week'?'<button type="button" data-o="-1">◀ Previous</button><button type="button" data-o="1">Next ▶</button>':''}</div><p class="key">${title}</p><div class="plot"></div>${legend}${total(list.reduce((a,x)=>a+x[1],0))}`;
+  if(list.length)barChart(el.querySelector('.plot'),list);else el.querySelector('.plot').textContent='No closed trades yet.';
+  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()});
+  el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{off+=+b.dataset.o;draw()})};draw()}
 function daily(el){
- const draw=d=>{const t=(window.PNL||[]).filter(r=>r[0]===d).map(r=>[`${r[1]} (${r[2]} ${r[3]})`,pl(r)]);const sum=t.reduce((a,x)=>a+(x[1]||0),0);
-  el.innerHTML=`<h3>Daily chart: ${utc(d).toLocaleDateString('en-IN',{weekday:'long',timeZone:'UTC'})}</h3><div class="tabs"><input type="date" value="${d}" aria-label="Choose date"></div>${t.length?bars(t)+`<p class="big" style="color:${colr(sum)}">Day total ${money(sum)}</p>`:'<p>No trades on this date.</p>'}`;
+ const draw=d=>{const t=(window.PNL||[]).filter(r=>r[0]===d),list=t.map(r=>[r[1],pl(r),`${r[1]} (${r[2]} ${r[3]}, ${r[4]} to ${r[5]??'open'})`]);
+  el.innerHTML=`<h3>Trade-wise analysis: ${utc(d).toLocaleDateString('en-IN',{weekday:'long',timeZone:'UTC'})}</h3><div class="tabs"><input type="date" value="${d}" aria-label="Choose date"></div><div class="plot"></div>${t.length?legend+total(list.reduce((a,x)=>a+(x[1]||0),0)):''}`;
+  if(t.length)barChart(el.querySelector('.plot'),list);else el.querySelector('.plot').textContent='No trades on this date. Choose another date above.';
   el.querySelector('input').onchange=e=>e.target.value&&draw(e.target.value)};draw(today())}
 function growth(el){
  const g=Object.fromEntries(window.GROWTH||[]),end=utc(today()),list=[];let total=Object.entries(g).reduce((a,[k,n])=>a+n,0);

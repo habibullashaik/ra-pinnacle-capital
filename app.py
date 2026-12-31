@@ -147,7 +147,7 @@ if(!still)requestAnimationFrame(draw)}draw();
 document.querySelectorAll('.tilt').forEach(e=>{e.onpointermove=v=>{const r=e.getBoundingClientRect();
 if(!still)e.style.transform=`perspective(700px) rotateY(${(v.clientX-r.left)/r.width*8-4}deg) rotateX(${4-(v.clientY-r.top)/r.height*8}deg)`};
 e.onpointerleave=()=>e.style.transform=''});
-</script><script src="/static/fx.js" defer></script><script src="/static/reports.js" defer></script></body></html>"""
+</script><script src="/static/fx.js?v=3" defer></script><script src="/static/reports.js?v=3" defer></script></body></html>"""
 BASE_FOOT = """<footer class="ft"><div class="cols">
 <div><span class="logo"><img src="/static/logo.png" alt=""><span>RA PINNACLE CAPITAL<small>PVT. LTD.</small></span></span><p>Professional research services across Equity, Derivatives and Commodity markets.</p></div>
 <div><h4>QUICK LINKS</h4><a href="/#about">About</a><a href="/#coverage">Research Services</a><a href="/#blog">Blog & Research Hub</a><a href="/#pricing">Pricing</a><a href="/#payments">Payment Option</a><a href="/info/hyderabad-research-analyst">Hyderabad Research Analyst</a><a href="/info/telangana-advisory">Telangana Advisory</a><a href="/info/research-analyst-india">Research Analyst India</a><a href="/info/verify-internship-certificate">Verify Internship Certificate</a><a href="/info/sitemap">HTML Sitemap</a></div>
