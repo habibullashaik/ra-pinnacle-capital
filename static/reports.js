@@ -20,6 +20,10 @@ css.textContent+=`[data-period].rep,[data-daily].rep,[data-balance].rep{position
 .stat3{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;text-align:center}.stat3 span{flex:1 1 160px;padding:12px;border-radius:12px;background:#ffffffaa}.stat3 b{display:block;font-size:22px}
 [data-balance] table{width:100%;font-size:14px;margin-top:10px}[data-balance] td,[data-balance] th{color:#101828;padding:6px}
 @media(prefers-reduced-motion:reduce){.rep::before{animation:none!important}}`;
+css.textContent+=`[data-period].rep,[data-daily].rep,[data-balance].rep{background:transparent!important;backdrop-filter:none;border:0;box-shadow:none;color:#EAF0FA!important}
+.rep h3,.rep button,.rep input,[data-balance] td,[data-balance] th,.key{color:#EAF0FA!important}.rep button[aria-pressed=true]{color:#0A1830!important}.rep input{color-scheme:dark!important}
+.plot svg text{fill:#C8D4EA}.plot svg line{stroke:#ffffff26}.stat3 span{background:transparent;border:1px solid #ffffff2e}
+[data-period].rep::before,[data-daily].rep::before,[data-balance].rep::before{opacity:.08}`;
 document.head.append(css);
 const head=document.querySelector('header');
 if(head){const b=Object.assign(document.createElement('button'),{id:'menu',textContent:'☰',type:'button'});b.setAttribute('aria-label','Menu');
@@ -44,11 +48,11 @@ function barChart(box,list){
  const L=58,W=Math.max(box.clientWidth||320,L+list.length*(list.length===7&&list[0][0]==='Mon'?36:66)),H=320,Y=v=>24+(hi-v)/(hi-lo)*240,w=(W-L-8)/list.length,bw=Math.min(52,w*.62);
  let s='';for(let v=lo;v<=hi+step/2;v+=step)s+=`<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="${Math.abs(v)<step/2?'#667085':'#E4E7EC'}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${short(v)}</text>`;
  list.forEach(([n,v,full],i)=>{const x=L+w*i+w/2,h=v?Math.max(3,Math.abs(Y(v)-Y(0))):0,top=v<0?Y(0):Y(0)-h;
-  s+=`<g><title>${esc(full||n)}: ${v==null?'Open':money(v)}</title><rect class="bar" x="${x-bw/2}" y="${top}" width="${bw}" height="${h}" rx="3" fill="${v<0?'#F5222D':'#00B050'}" style="transform-origin:${v<0?'top':'bottom'};animation-delay:${i*80}ms"/><text x="${x}" y="${v<0?top+h+14:top-6}" text-anchor="middle" font-weight="700" style="fill:${v<0?'#C4101A':'#007A37'}">${v==null?'Open':v?short(v):'0'}</text><text x="${x}" y="${H-10}" text-anchor="middle">${esc(n.length>10?n.slice(0,9)+'…':n)}</text></g>`});
+  s+=`<g><title>${esc(full||n)}: ${v==null?'Open':money(v)}</title><rect class="bar" x="${x-bw/2}" y="${top}" width="${bw}" height="${h}" rx="3" fill="${v<0?'#F5222D':'#00B050'}" style="transform-origin:${v<0?'top':'bottom'};animation-delay:${i*80}ms"/><text x="${x}" y="${v<0?top+h+14:top-6}" text-anchor="middle" font-weight="700" style="fill:${v<0?'#FF6B6B':'#3DDC97'}">${v==null?'Open':v?short(v):'0'}</text><text x="${x}" y="${H-10}" text-anchor="middle">${esc(n.length>10?n.slice(0,9)+'…':n)}</text></g>`});
  box.innerHTML=`<svg width="${W}" height="${H}" style="${list.length<=7?'max-width:100%;height:auto':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Profit and loss bar chart">${s}</svg>`;
 }
 const legend='<p class="key"><span style="color:#00B050">■</span> Profit &nbsp; <span style="color:#F5222D">■</span> Loss</p>';
-const total=v=>`<p class="sum" style="color:${v<0?'#C4101A':'#007A37'}">${v<0?'Net loss':'Net profit'} ${money(v)}</p>`;
+const total=v=>`<p class="sum" style="color:${v<0?'#FF6B6B':'#3DDC97'}">${v<0?'Net loss':'Net profit'} ${money(v)}</p>`;
 const closed=()=>(window.PNL||[]).map(r=>[r,pl(r)]).filter(x=>x[1]!=null);
 function period(el){
  let mode='week',off=0;
@@ -71,7 +75,7 @@ function balance(el){
  const ev={},add=(d,i,v)=>{(ev[d]=ev[d]||[0,0])[i]+=v};(window.PAYS||[]).forEach(p=>add(p[0],0,+p[1]));closed().forEach(([t,v])=>add(t[0],1,v));
  let inv=0,net=0;const rows=Object.keys(ev).sort().map(d=>{inv+=ev[d][0];net+=ev[d][1];return[d,ev[d][0],ev[d][1],inv+net]});
  const rs=v=>(v<0?'-':'')+'₹'+Math.abs(v).toLocaleString('en-IN',{maximumFractionDigits:2});
- el.innerHTML=`<h3>Account balance</h3><div class="stat3"><span>Amount invested<b>${rs(inv)}</b></span><span>Profit / loss<b style="color:${net<0?'#C4101A':'#007A37'}">${money(net)}</b></span><span>Current balance<b>${rs(inv+net)}</b></span></div><div class="plot"><table><tr><th>Date<th>Added<th>Profit / loss<th>Balance</tr>${rows.reverse().map(([d,i,v,b])=>`<tr><td>${d}<td>${i?rs(i):'-'}<td style="color:${v<0?'#C4101A':'#007A37'}">${v?money(v):'-'}<td>${rs(b)}</tr>`).join('')}</table></div>`}
+ el.innerHTML=`<h3>Account balance</h3><div class="stat3"><span>Amount invested<b>${rs(inv)}</b></span><span>Profit / loss<b style="color:${net<0?'#FF6B6B':'#3DDC97'}">${money(net)}</b></span><span>Current balance<b>${rs(inv+net)}</b></span></div><div class="plot"><table><tr><th>Date<th>Added<th>Profit / loss<th>Balance</tr>${rows.reverse().map(([d,i,v,b])=>`<tr><td>${d}<td>${i?rs(i):'-'}<td style="color:${v<0?'#FF6B6B':'#3DDC97'}">${v?money(v):'-'}<td>${rs(b)}</tr>`).join('')}</table></div>`}
 function growth(el){
  const g=Object.fromEntries(window.GROWTH||[]),end=utc(today()),list=[];let total=Object.entries(g).reduce((a,[k,n])=>a+n,0);
  let run=total;for(let i=0;i<30;i++){const d=new Date(end-i*864e5),k=day(d);list.unshift([k,g[k]||0,run]);run-=g[k]||0}

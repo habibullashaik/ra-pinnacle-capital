@@ -135,7 +135,7 @@ const scan=()=>document.querySelectorAll('.card:not(.reveal)').forEach((e,i)=>{e
 e.addEventListener('transitionend',()=>e.style.transitionDelay='0s',{once:true})});
 scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})})();
 </script>
-<script src="/static/fx.js?v=5" defer></script><script src="/static/reports.js?v=5" defer></script></body></html>"""
+<script src="/static/fx.js?v=6" defer></script><script src="/static/reports.js?v=6" defer></script></body></html>"""
 BASE_FOOT = """<footer class="ft"><div class="cols">
 <div><span class="logo"><img src="/static/logo.png" alt=""><span>RA PINNACLE CAPITAL<small>PVT. LTD.</small></span></span><p>Professional research services across Equity, Derivatives and Commodity markets.</p></div>
 <div><h4>QUICK LINKS</h4><a href="/#about">About</a><a href="/#coverage">Research Services</a><a href="/#blog">Blog & Research Hub</a><a href="/#pricing">Pricing</a><a href="/#payments">Payment Option</a><a href="/info/hyderabad-research-analyst">Hyderabad Research Analyst</a><a href="/info/telangana-advisory">Telangana Advisory</a><a href="/info/research-analyst-india">Research Analyst India</a><a href="/info/verify-internship-certificate">Verify Internship Certificate</a><a href="/info/sitemap">HTML Sitemap</a></div>
