@@ -135,7 +135,7 @@ const scan=()=>document.querySelectorAll('.card:not(.reveal)').forEach((e,i)=>{e
 e.addEventListener('transitionend',()=>e.style.transitionDelay='0s',{once:true})});
 scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})})();
 </script>
-<script src="/static/fx.js?v=4" defer></script><script src="/static/reports.js?v=4" defer></script></body></html>"""
+<script src="/static/fx.js?v=5" defer></script><script src="/static/reports.js?v=5" defer></script></body></html>"""
 BASE_FOOT = """<footer class="ft"><div class="cols">
 <div><span class="logo"><img src="/static/logo.png" alt=""><span>RA PINNACLE CAPITAL<small>PVT. LTD.</small></span></span><p>Professional research services across Equity, Derivatives and Commodity markets.</p></div>
 <div><h4>QUICK LINKS</h4><a href="/#about">About</a><a href="/#coverage">Research Services</a><a href="/#blog">Blog & Research Hub</a><a href="/#pricing">Pricing</a><a href="/#payments">Payment Option</a><a href="/info/hyderabad-research-analyst">Hyderabad Research Analyst</a><a href="/info/telangana-advisory">Telangana Advisory</a><a href="/info/research-analyst-india">Research Analyst India</a><a href="/info/verify-internship-certificate">Verify Internship Certificate</a><a href="/info/sitemap">HTML Sitemap</a></div>
@@ -227,9 +227,9 @@ def admin_login():
 def admin():
     q = request.args.get("q", "")
     users = run("SELECT * FROM users WHERE name||phone||email LIKE ? ORDER BY id DESC", f"%{q}%").fetchall()
-    return page("""<h2>Clients ({{users|length}})</h2><p><a href="/admin/backup">Download database backup</a></p><div data-growth></div><script>window.GROWTH={{growth|tojson}}</script><form><input name="q" value="{{q}}" placeholder="Search name, mobile or email"></form>
+    return page("""<h2>Clients ({{users|length}})</h2><div class="grid"><div class="card">Total invested by all clients<h2>₹{{"{:,.2f}".format(inv)}}</h2></div><div class="card">Total profit / loss<h2>₹{{"{:,.2f}".format(pl)}}</h2></div><div class="card">Current total balance<h2>₹{{"{:,.2f}".format(inv+pl)}}</h2></div></div><p><a href="/admin/backup">Download database backup</a></p><div data-growth></div><script>window.GROWTH={{growth|tojson}}</script><form><input name="q" value="{{q}}" placeholder="Search name, mobile or email"></form>
 <div class="scroll"><table><tr><th>Name<th>Mobile<th>Email<th>Registered<th>Last login<th>Logins<th>Basics accepted</tr>
-{% for u in users %}<tr><td><a href="/admin/client/{{u.id}}">{{u.name}}</a><td>{{u.phone}}<td>{{u.email}}<td>{{u.joined}}<td>{{u.last_login or '-'}}<td>{{u.logins}}<td>{{u.accepted or 'No'}}</tr>{% endfor %}</table></div>""", users=users, q=q, growth=[list(r) for r in run("SELECT substr(joined,1,10), COUNT(*) FROM users GROUP BY 1")])
+{% for u in users %}<tr><td><a href="/admin/client/{{u.id}}">{{u.name}}</a><td>{{u.phone}}<td>{{u.email}}<td>{{u.joined}}<td>{{u.last_login or '-'}}<td>{{u.logins}}<td>{{u.accepted or 'No'}}</tr>{% endfor %}</table></div>""", users=users, q=q, inv=run("SELECT COALESCE(SUM(amount),0) FROM payments").fetchone()[0], pl=run("SELECT COALESCE(SUM((exit-entry)*qty*CASE side WHEN 'Buy' THEN 1 ELSE -1 END),0) FROM trades WHERE exit IS NOT NULL").fetchone()[0], growth=[list(r) for r in run("SELECT substr(joined,1,10), COUNT(*) FROM users GROUP BY 1")])
 
 @app.route("/admin/backup")
 @admin_only
@@ -267,15 +267,15 @@ def client(uid):
             m = months.setdefault(t["day"][:7], blank()); m["n"] += 1; m["wins"] += t["pnl"] > 0; m["pnl"] += t["pnl"]
     top = max([abs(m["pnl"]) for m in months.values()] or [0]) or 1
     return page("""<h2>{{u.name}}</h2><p>{{u.phone}}, {{u.email}}</p>
-<p>Total paid: ₹{{'%.2f'|format(pays|sum(attribute='amount'))}}</p>
+<script>window.PAYS={{money|tojson}}</script><div data-balance></div>
 <script>window.PNL={{rows|tojson}}</script><div data-daily></div><div data-period></div><h3>Monthly performance</h3><p>Closed trades, grouped by trade date, before charges and taxes.</p><div class="scroll"><table><tr><th>Month<th>Trades<th>Winners<th>Profit / loss<th style="width:35%">Size<th>Paid</tr>
 {% for k,m in months|dictsort(reverse=true) %}<tr><td>{{k}}<td>{{m.n}}<td>{{m.wins}}<td class="{{'up' if m.pnl>=0 else 'down'}}">₹{{'%.2f'|format(m.pnl)}}<td><div style="height:10px;width:{{m.pnl|abs/top*100}}%;background:var(--{{'up' if m.pnl>=0 else 'down'}})"></div><td>₹{{'%.2f'|format(m.paid)}}</tr>{% endfor %}</table></div>
-<div class="grid"><form class="card" method="post"><h3>Add payment</h3>""" + TOKEN + """<input type="hidden" name="kind" value="payment"><input type="date" name="day" required><input name="amount" type="number" step="any" placeholder="Amount ₹" required><input name="note" placeholder="Mode or reference"><button>Save payment</button></form>
+<div class="grid"><form class="card" method="post"><h3>Add amount invested</h3><p>Use a minus amount for a withdrawal.</p>""" + TOKEN + """<input type="hidden" name="kind" value="payment"><input type="date" name="day" required><input name="amount" type="number" step="any" placeholder="Amount ₹" required><input name="note" placeholder="Mode or reference"><button>Save payment</button></form>
 <form class="card" method="post"><h3>Add trade</h3>""" + TOKEN + """<input type="hidden" name="kind" value="trade"><input type="date" name="day" required><select name="segment">{% for s in segs %}<option>{{s[0]}}</option>{% endfor %}</select><input name="instrument" placeholder="Instrument" required><input type="hidden" name="side" value="Buy"><input name="qty" type="number" step="any" placeholder="Quantity (units)" required><input name="entry" type="number" step="any" placeholder="Buy price (bought at)" required><input name="exit" type="number" step="any" placeholder="Sell price (blank if not sold yet)"><button>Save trade</button></form></div>
-{% for title,table,rows in [('Payments','payments',pays),('Trades','trades',trades)] %}<h3>{{title}}</h3><div class="scroll"><table>{% for r in rows %}<tr><td>{{r.day}}
+{% for title,table,rows in [('Amount invested','payments',pays),('Trades','trades',trades)] %}<h3>{{title}}</h3><div class="scroll"><table>{% for r in rows %}<tr><td>{{r.day}}
 {% if table=='payments' %}<td>₹{{r.amount}}<td>{{r.note}}{% else %}<td>{{r.segment}}<td>{{r.instrument}}<td>Qty {{r.qty}}{% set buy = r.entry if r.side=='Buy' else r.exit %}{% set sell = r.exit if r.side=='Buy' else r.entry %}<td>Bought {{buy if buy is not none else '-'}}<td>Sold {{sell if sell is not none else '-'}}<td>{{'-' if r.pnl is none else '%.2f'|format(r.pnl)}}{% endif %}
 <td><form method="post">""" + TOKEN + """<input type="hidden" name="kind" value="delete"><input type="hidden" name="table" value="{{table}}"><input type="hidden" name="id" value="{{r.id}}"><button>Delete</button></form></tr>{% endfor %}</table></div>{% endfor %}""",
-        rows=[[t["day"], t["instrument"], t["side"], t["qty"], t["entry"], t["exit"]] for t in trades], u=u, pays=pays, trades=trades, months=months, top=top, segs=SEGMENTS)
+        rows=[[t["day"], t["instrument"], t["side"], t["qty"], t["entry"], t["exit"]] for t in trades], money=[[p["day"], p["amount"]] for p in pays], u=u, pays=pays, trades=trades, months=months, top=top, segs=SEGMENTS)
 
 with sqlite3.connect(DB) as con:
     con.executescript(SCHEMA)

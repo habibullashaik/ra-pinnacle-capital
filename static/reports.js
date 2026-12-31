@@ -13,6 +13,13 @@ header nav{display:none!important;width:100%;max-height:70vh;overflow-y:auto;fle
 .cols30{display:flex;align-items:flex-end;gap:3px;height:200px;margin-top:12px}.cols30 i{flex:1;min-width:0;border-radius:5px 5px 0 0;background:linear-gradient(#FFF1B8,#D4AF37 35%,#2F80ED);animation:tall 1s ease backwards;transform-origin:bottom}@keyframes tall{from{transform:scaleY(0)}}`;
 css.textContent+=`[data-period].rep,[data-daily].rep{background:#fff;color:#101828}[data-period] h3,[data-daily] h3{color:#101828!important}[data-period] button,[data-daily] button,[data-daily] input{color:#101828;color-scheme:light}
 .plot{overflow-x:auto;text-align:center}.plot svg text{font:12px Manrope,sans-serif;fill:#344054}.plot svg .bar{transform-box:fill-box;animation:tall .8s ease backwards}.key{text-align:center;color:#475467!important}.sum{text-align:center;font-size:22px;font-weight:800}`;
+css.textContent+=`[data-period].rep,[data-daily].rep,[data-balance].rep{position:relative;overflow:hidden;isolation:isolate;color:#101828;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(225,236,255,.82));backdrop-filter:blur(16px);border:1px solid #fff;box-shadow:inset 0 1px 0 #fff,0 18px 50px #0007}
+[data-balance] h3{color:#101828!important}
+[data-period].rep::before,[data-daily].rep::before,[data-balance].rep::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:0;width:calc(100% + 400px);opacity:.16;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Cpath stroke='%2300B050' d='M17 172v86'/%3E%3Crect x='10' y='190' width='14' height='50' fill='%2300B050'/%3E%3Cpath stroke='%2300B050' d='M47 142v96'/%3E%3Crect x='40' y='160' width='14' height='60' fill='%2300B050'/%3E%3Cpath stroke='%23F5222D' d='M77 157v71'/%3E%3Crect x='70' y='175' width='14' height='35' fill='%23F5222D'/%3E%3Cpath stroke='%2300B050' d='M107 102v106'/%3E%3Crect x='100' y='120' width='14' height='70' fill='%2300B050'/%3E%3Cpath stroke='%23F5222D' d='M137 117v81'/%3E%3Crect x='130' y='135' width='14' height='45' fill='%23F5222D'/%3E%3Cpath stroke='%2300B050' d='M167 72v91'/%3E%3Crect x='160' y='90' width='14' height='55' fill='%2300B050'/%3E%3Cpath stroke='%2300B050' d='M197 52v76'/%3E%3Crect x='190' y='70' width='14' height='40' fill='%2300B050'/%3E%3Cpath stroke='%23F5222D' d='M227 67v96'/%3E%3Crect x='220' y='85' width='14' height='60' fill='%23F5222D'/%3E%3Cpath stroke='%23F5222D' d='M257 107v86'/%3E%3Crect x='250' y='125' width='14' height='50' fill='%23F5222D'/%3E%3Cpath stroke='%23F5222D' d='M287 132v101'/%3E%3Crect x='280' y='150' width='14' height='65' fill='%23F5222D'/%3E%3Cpath stroke='%2300B050' d='M317 112v81'/%3E%3Crect x='310' y='130' width='14' height='45' fill='%2300B050'/%3E%3Cpath stroke='%23F5222D' d='M347 147v76'/%3E%3Crect x='340' y='165' width='14' height='40' fill='%23F5222D'/%3E%3Cpath stroke='%2300B050' d='M377 162v91'/%3E%3Crect x='370' y='180' width='14' height='55' fill='%2300B050'/%3E%3C/svg%3E") repeat-x left center/400px 300px;animation:drift 14s linear infinite}
+@keyframes drift{to{transform:translateX(-400px)}}
+.stat3{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;text-align:center}.stat3 span{flex:1 1 160px;padding:12px;border-radius:12px;background:#ffffffaa}.stat3 b{display:block;font-size:22px}
+[data-balance] table{width:100%;font-size:14px;margin-top:10px}[data-balance] td,[data-balance] th{color:#101828;padding:6px}
+@media(prefers-reduced-motion:reduce){.rep::before{animation:none!important}}`;
 document.head.append(css);
 const head=document.querySelector('header');
 if(head){const b=Object.assign(document.createElement('button'),{id:'menu',textContent:'☰',type:'button'});b.setAttribute('aria-label','Menu');
@@ -38,7 +45,7 @@ function barChart(box,list){
  let s='';for(let v=lo;v<=hi+step/2;v+=step)s+=`<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="${Math.abs(v)<step/2?'#667085':'#E4E7EC'}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${short(v)}</text>`;
  list.forEach(([n,v,full],i)=>{const x=L+w*i+w/2,h=v?Math.max(3,Math.abs(Y(v)-Y(0))):0,top=v<0?Y(0):Y(0)-h;
   s+=`<g><title>${esc(full||n)}: ${v==null?'Open':money(v)}</title><rect class="bar" x="${x-bw/2}" y="${top}" width="${bw}" height="${h}" rx="3" fill="${v<0?'#F5222D':'#00B050'}" style="transform-origin:${v<0?'top':'bottom'};animation-delay:${i*80}ms"/><text x="${x}" y="${v<0?top+h+14:top-6}" text-anchor="middle" font-weight="700" style="fill:${v<0?'#C4101A':'#007A37'}">${v==null?'Open':v?short(v):'0'}</text><text x="${x}" y="${H-10}" text-anchor="middle">${esc(n.length>10?n.slice(0,9)+'…':n)}</text></g>`});
- box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Profit and loss bar chart">${s}</svg>`;
+ box.innerHTML=`<svg width="${W}" height="${H}" style="${list.length<=7?'max-width:100%;height:auto':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Profit and loss bar chart">${s}</svg>`;
 }
 const legend='<p class="key"><span style="color:#00B050">■</span> Profit &nbsp; <span style="color:#F5222D">■</span> Loss</p>';
 const total=v=>`<p class="sum" style="color:${v<0?'#C4101A':'#007A37'}">${v<0?'Net loss':'Net profit'} ${money(v)}</p>`;
@@ -60,11 +67,16 @@ function daily(el){
   el.innerHTML=`<h3>Trade-wise analysis: ${utc(d).toLocaleDateString('en-IN',{weekday:'long',timeZone:'UTC'})}</h3><div class="tabs"><input type="date" value="${d}" aria-label="Choose date"></div><div class="plot"></div>${t.length?legend+total(list.reduce((a,x)=>a+(x[1]||0),0)):''}`;
   if(t.length)barChart(el.querySelector('.plot'),list);else el.querySelector('.plot').textContent='No trades on this date. Choose another date above.';
   el.querySelector('input').onchange=e=>e.target.value&&draw(e.target.value)};draw(today())}
+function balance(el){
+ const ev={},add=(d,i,v)=>{(ev[d]=ev[d]||[0,0])[i]+=v};(window.PAYS||[]).forEach(p=>add(p[0],0,+p[1]));closed().forEach(([t,v])=>add(t[0],1,v));
+ let inv=0,net=0;const rows=Object.keys(ev).sort().map(d=>{inv+=ev[d][0];net+=ev[d][1];return[d,ev[d][0],ev[d][1],inv+net]});
+ const rs=v=>(v<0?'-':'')+'₹'+Math.abs(v).toLocaleString('en-IN',{maximumFractionDigits:2});
+ el.innerHTML=`<h3>Account balance</h3><div class="stat3"><span>Amount invested<b>${rs(inv)}</b></span><span>Profit / loss<b style="color:${net<0?'#C4101A':'#007A37'}">${money(net)}</b></span><span>Current balance<b>${rs(inv+net)}</b></span></div><div class="plot"><table><tr><th>Date<th>Added<th>Profit / loss<th>Balance</tr>${rows.reverse().map(([d,i,v,b])=>`<tr><td>${d}<td>${i?rs(i):'-'}<td style="color:${v<0?'#C4101A':'#007A37'}">${v?money(v):'-'}<td>${rs(b)}</tr>`).join('')}</table></div>`}
 function growth(el){
  const g=Object.fromEntries(window.GROWTH||[]),end=utc(today()),list=[];let total=Object.entries(g).reduce((a,[k,n])=>a+n,0);
  let run=total;for(let i=0;i<30;i++){const d=new Date(end-i*864e5),k=day(d);list.unshift([k,g[k]||0,run]);run-=g[k]||0}
  const top=Math.max(1,total);
  el.innerHTML=`<h3>Our growing client family</h3><div class="big">${total}</div><p style="text-align:center">registered clients, ${list[29][1]} new today</p><div class="cols30">${list.map(([k,n,c],i)=>`<i style="height:${c/top*100}%;animation-delay:${i*25}ms" title="${k}: ${c} total, ${n} new"></i>`).join('')}</div><div style="display:flex;justify-content:space-between;font-size:12px"><span>${list[0][0]}</span><span>${list[29][0]}</span></div><h3 style="margin-top:16px">New clients, last 7 days</h3>${list.slice(-7).reverse().map(([k,n])=>`<div class="row"><div><span>${k}</span><b>+${n}</b></div></div>`).join('')}`}
-const scan=()=>Object.entries({period,daily,growth}).forEach(([n,f])=>document.querySelectorAll(`[data-${n}]:not([data-done])`).forEach(el=>{el.dataset.done=1;el.className='rep';f(el)}));
+const scan=()=>Object.entries({balance,period,daily,growth}).forEach(([n,f])=>document.querySelectorAll(`[data-${n}]:not([data-done])`).forEach(el=>{el.dataset.done=1;el.className='rep';f(el)}));
 scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
 })();
