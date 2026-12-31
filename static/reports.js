@@ -56,7 +56,7 @@ function period(el){
   el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()});
   el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{off+=+b.dataset.o;draw()})};draw()}
 function daily(el){
- const draw=d=>{const t=(window.PNL||[]).filter(r=>r[0]===d),list=t.map(r=>[r[1],pl(r),`${r[1]} (${r[2]} ${r[3]}, ${r[4]} to ${r[5]??'open'})`]);
+ const draw=d=>{const t=(window.PNL||[]).filter(r=>r[0]===d),list=t.map(r=>[r[1],pl(r),`${r[1]} (qty ${r[3]}, bought ${(r[2]==='Buy'?r[4]:r[5])??'-'}, sold ${(r[2]==='Buy'?r[5]:r[4])??'-'})`]);
   el.innerHTML=`<h3>Trade-wise analysis: ${utc(d).toLocaleDateString('en-IN',{weekday:'long',timeZone:'UTC'})}</h3><div class="tabs"><input type="date" value="${d}" aria-label="Choose date"></div><div class="plot"></div>${t.length?legend+total(list.reduce((a,x)=>a+(x[1]||0),0)):''}`;
   if(t.length)barChart(el.querySelector('.plot'),list);else el.querySelector('.plot').textContent='No trades on this date. Choose another date above.';
   el.querySelector('input').onchange=e=>e.target.value&&draw(e.target.value)};draw(today())}

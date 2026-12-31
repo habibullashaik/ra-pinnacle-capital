@@ -109,7 +109,7 @@ button:hover,.btn:hover{background-position:100%}.form{max-width:420px;margin:au
 .up{color:var(--up)}.down{color:var(--down)}.rise{animation:rise .7s ease both}@keyframes rise{from{opacity:0;transform:translateY(24px)}}
 footer{padding:24px 5%;border-top:1px solid #D4AF3755;font-size:13px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><canvas id="c"></canvas>
+</style></head><body>
 <nav><b><span class="logo"><img src="/static/logo.png" alt=""><span>RA PINNACLE CAPITAL<small>PVT. LTD.</small></span></span></b>{% if session.uid %}<a href="/">Home</a><a href="/logout">Log out</a>
 {% elif session.admin %}<a href="/admin">Clients</a><a href="/logout">Log out</a>{% else %}<a href="/login">Log in</a><a href="/register">Register</a>{% endif %}</nav>
 <main class="rise">{% for m in get_flashed_messages() %}<p class="card" role="alert">{{m}}</p>{% endfor %}{% block b %}{% endblock %}</main>
@@ -135,19 +135,7 @@ const scan=()=>document.querySelectorAll('.card:not(.reveal)').forEach((e,i)=>{e
 e.addEventListener('transitionend',()=>e.style.transitionDelay='0s',{once:true})});
 scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})})();
 </script>
-<script>
-const c=document.getElementById('c'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let bars=[],p=.5,o=0;
-function add(){const a=p;p=Math.min(.8,Math.max(.25,p+(Math.random()-.5)*.09));bars.push([a,p])}
-for(let i=0;i<150;i++)add();
-function draw(){c.width=innerWidth;c.height=innerHeight;o+=.3;if(o>=16){o=0;add();bars.shift()}
-bars.forEach(([a,b],i)=>{const X=i*16-o,H=c.height;x.fillStyle=b>a?'#EAD07A':'#D4AF37';
-x.fillRect(X+4,H*(1-Math.max(a,b))-12,2,H*Math.abs(b-a)+24);x.fillRect(X,H*(1-Math.max(a,b)),10,Math.max(2,H*Math.abs(b-a)))});
-if(!still)requestAnimationFrame(draw)}draw();
-document.querySelectorAll('.tilt').forEach(e=>{e.onpointermove=v=>{const r=e.getBoundingClientRect();
-if(!still)e.style.transform=`perspective(700px) rotateY(${(v.clientX-r.left)/r.width*8-4}deg) rotateX(${4-(v.clientY-r.top)/r.height*8}deg)`};
-e.onpointerleave=()=>e.style.transform=''});
-</script><script src="/static/fx.js?v=3" defer></script><script src="/static/reports.js?v=3" defer></script></body></html>"""
+<script src="/static/fx.js?v=4" defer></script><script src="/static/reports.js?v=4" defer></script></body></html>"""
 BASE_FOOT = """<footer class="ft"><div class="cols">
 <div><span class="logo"><img src="/static/logo.png" alt=""><span>RA PINNACLE CAPITAL<small>PVT. LTD.</small></span></span><p>Professional research services across Equity, Derivatives and Commodity markets.</p></div>
 <div><h4>QUICK LINKS</h4><a href="/#about">About</a><a href="/#coverage">Research Services</a><a href="/#blog">Blog & Research Hub</a><a href="/#pricing">Pricing</a><a href="/#payments">Payment Option</a><a href="/info/hyderabad-research-analyst">Hyderabad Research Analyst</a><a href="/info/telangana-advisory">Telangana Advisory</a><a href="/info/research-analyst-india">Research Analyst India</a><a href="/info/verify-internship-certificate">Verify Internship Certificate</a><a href="/info/sitemap">HTML Sitemap</a></div>
@@ -283,9 +271,9 @@ def client(uid):
 <script>window.PNL={{rows|tojson}}</script><div data-daily></div><div data-period></div><h3>Monthly performance</h3><p>Closed trades, grouped by trade date, before charges and taxes.</p><div class="scroll"><table><tr><th>Month<th>Trades<th>Winners<th>Profit / loss<th style="width:35%">Size<th>Paid</tr>
 {% for k,m in months|dictsort(reverse=true) %}<tr><td>{{k}}<td>{{m.n}}<td>{{m.wins}}<td class="{{'up' if m.pnl>=0 else 'down'}}">₹{{'%.2f'|format(m.pnl)}}<td><div style="height:10px;width:{{m.pnl|abs/top*100}}%;background:var(--{{'up' if m.pnl>=0 else 'down'}})"></div><td>₹{{'%.2f'|format(m.paid)}}</tr>{% endfor %}</table></div>
 <div class="grid"><form class="card" method="post"><h3>Add payment</h3>""" + TOKEN + """<input type="hidden" name="kind" value="payment"><input type="date" name="day" required><input name="amount" type="number" step="any" placeholder="Amount ₹" required><input name="note" placeholder="Mode or reference"><button>Save payment</button></form>
-<form class="card" method="post"><h3>Add trade</h3>""" + TOKEN + """<input type="hidden" name="kind" value="trade"><input type="date" name="day" required><select name="segment">{% for s in segs %}<option>{{s[0]}}</option>{% endfor %}</select><input name="instrument" placeholder="Instrument" required><select name="side"><option>Buy</option><option>Sell</option></select><input name="qty" type="number" step="any" placeholder="Quantity (units)" required><input name="entry" type="number" step="any" placeholder="Entry price" required><input name="exit" type="number" step="any" placeholder="Exit price (blank if open)"><button>Save trade</button></form></div>
+<form class="card" method="post"><h3>Add trade</h3>""" + TOKEN + """<input type="hidden" name="kind" value="trade"><input type="date" name="day" required><select name="segment">{% for s in segs %}<option>{{s[0]}}</option>{% endfor %}</select><input name="instrument" placeholder="Instrument" required><input type="hidden" name="side" value="Buy"><input name="qty" type="number" step="any" placeholder="Quantity (units)" required><input name="entry" type="number" step="any" placeholder="Buy price (bought at)" required><input name="exit" type="number" step="any" placeholder="Sell price (blank if not sold yet)"><button>Save trade</button></form></div>
 {% for title,table,rows in [('Payments','payments',pays),('Trades','trades',trades)] %}<h3>{{title}}</h3><div class="scroll"><table>{% for r in rows %}<tr><td>{{r.day}}
-{% if table=='payments' %}<td>₹{{r.amount}}<td>{{r.note}}{% else %}<td>{{r.segment}}<td>{{r.instrument}}<td>{{r.side}} {{r.qty}}<td>{{r.entry}} to {{r.exit if r.exit is not none else 'open'}}<td>{{'-' if r.pnl is none else '%.2f'|format(r.pnl)}}{% endif %}
+{% if table=='payments' %}<td>₹{{r.amount}}<td>{{r.note}}{% else %}<td>{{r.segment}}<td>{{r.instrument}}<td>Qty {{r.qty}}{% set buy = r.entry if r.side=='Buy' else r.exit %}{% set sell = r.exit if r.side=='Buy' else r.entry %}<td>Bought {{buy if buy is not none else '-'}}<td>Sold {{sell if sell is not none else '-'}}<td>{{'-' if r.pnl is none else '%.2f'|format(r.pnl)}}{% endif %}
 <td><form method="post">""" + TOKEN + """<input type="hidden" name="kind" value="delete"><input type="hidden" name="table" value="{{table}}"><input type="hidden" name="id" value="{{r.id}}"><button>Delete</button></form></tr>{% endfor %}</table></div>{% endfor %}""",
         rows=[[t["day"], t["instrument"], t["side"], t["qty"], t["entry"], t["exit"]] for t in trades], u=u, pays=pays, trades=trades, months=months, top=top, segs=SEGMENTS)
 

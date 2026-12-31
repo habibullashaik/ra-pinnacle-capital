@@ -17,8 +17,6 @@ nav a{position:relative}nav a:not(.btn)::after{content:"";position:absolute;left
 document.head.append(css);
 const bar=document.body.appendChild(Object.assign(document.createElement('div'),{id:'bar'}));
 addEventListener('scroll',()=>bar.style.width=scrollY/(document.documentElement.scrollHeight-innerHeight)*100+'%');
-const glow=document.body.appendChild(Object.assign(document.createElement('div'),{className:'glow'}));
-addEventListener('pointermove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px'});
 
 const money=v=>(v<0?'-':'')+'₹'+Math.abs(v).toLocaleString('en-IN',{maximumFractionDigits:2});
 const col=v=>v<0?'#FF6B6B':'#3DDC97';
