@@ -1,8 +1,8 @@
 (()=>{
 const css=document.createElement('style');
 css.textContent=`#view{scroll-margin-top:var(--head,160px)}
-#menu{display:none;background:#D4AF37;color:#0A1830;border:0;border-radius:10px;font-size:22px;padding:6px 14px;cursor:pointer}
-@media(max-width:900px){header{flex-wrap:wrap!important;justify-content:space-between!important;padding:8px 14px!important}header>b{flex:1!important;text-align:left!important}#menu{display:block}
+#navbtn{display:none;background:#D4AF37;color:#0A1830;border:0;border-radius:10px;font-size:22px;padding:6px 14px;cursor:pointer}
+@media(max-width:900px){header{flex-wrap:wrap!important;justify-content:space-between!important;padding:8px 14px!important}header>b{flex:1!important;text-align:left!important}#navbtn{display:block}
 header nav{display:none!important;width:100%;max-height:70vh;overflow-y:auto;flex-direction:column;align-items:stretch;text-align:center}header.open nav{display:flex!important}.logo{font-size:12px}.logo img{height:28px}.pnl{padding:14px}.pnl svg text{font-size:24px}}
 .rep{background:#11254A;color:#EAF0FA;border:1px solid #d4af3766;border-radius:16px;padding:16px;margin:0 auto 24px;max-width:860px}
 .rep h3{margin:0 0 10px;text-align:center}.rep .tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
@@ -26,7 +26,7 @@ css.textContent+=`[data-period].rep,[data-daily].rep,[data-balance].rep{backgrou
 [data-period].rep::before,[data-daily].rep::before,[data-balance].rep::before{opacity:.08}`;
 document.head.append(css);
 const head=document.querySelector('header');
-if(head){const b=Object.assign(document.createElement('button'),{id:'menu',textContent:'☰',type:'button'});b.setAttribute('aria-label','Menu');
+if(head){const b=Object.assign(document.createElement('button'),{id:'navbtn',textContent:'☰',type:'button'});b.setAttribute('aria-label','Menu');
  head.insertBefore(b,head.querySelector('nav'));b.onclick=()=>head.classList.toggle('open');
  head.querySelector('nav').addEventListener('click',e=>{if(e.target.closest('a'))head.classList.remove('open')});
  const set=()=>{if(!head.classList.contains('open'))document.documentElement.style.setProperty('--head',head.offsetHeight+8+'px')};
