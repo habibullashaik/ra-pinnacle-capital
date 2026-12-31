@@ -4,11 +4,14 @@
   (Windows PowerShell: $env:ADMIN_PASSWORD="..."; python app.py)
 """
 import os, json, re, secrets, sqlite3, hmac
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from functools import wraps
-from flask import Flask, request, session, redirect, url_for, render_template_string, g, abort, flash
+from flask import Flask, request, session, redirect, url_for, render_template_string, g, abort, flash, send_file
 from jinja2 import DictLoader
 from werkzeug.security import generate_password_hash, check_password_hash
+
+def now():  # India time, wherever the server is
+    return datetime.now(timezone(timedelta(hours=5, minutes=30)))
 
 # ---- EDIT YOUR COMPANY DETAILS HERE ----
 CO = dict(name="RA Pinnacle Capital Pvt. Ltd.", director="Rajesh", phone="+91 XXXXX XXXXX",
@@ -144,7 +147,7 @@ if(!still)requestAnimationFrame(draw)}draw();
 document.querySelectorAll('.tilt').forEach(e=>{e.onpointermove=v=>{const r=e.getBoundingClientRect();
 if(!still)e.style.transform=`perspective(700px) rotateY(${(v.clientX-r.left)/r.width*8-4}deg) rotateX(${4-(v.clientY-r.top)/r.height*8}deg)`};
 e.onpointerleave=()=>e.style.transform=''});
-</script><script src="/static/fx.js" defer></script></body></html>"""
+</script><script src="/static/fx.js" defer></script><script src="/static/reports.js" defer></script></body></html>"""
 BASE_FOOT = """<footer class="ft"><div class="cols">
 <div><span class="logo"><img src="/static/logo.png" alt=""><span>RA PINNACLE CAPITAL<small>PVT. LTD.</small></span></span><p>Professional research services across Equity, Derivatives and Commodity markets.</p></div>
 <div><h4>QUICK LINKS</h4><a href="/#about">About</a><a href="/#coverage">Research Services</a><a href="/#blog">Blog & Research Hub</a><a href="/#pricing">Pricing</a><a href="/#payments">Payment Option</a><a href="/info/hyderabad-research-analyst">Hyderabad Research Analyst</a><a href="/info/telangana-advisory">Telangana Advisory</a><a href="/info/research-analyst-india">Research Analyst India</a><a href="/info/verify-internship-certificate">Verify Internship Certificate</a><a href="/info/sitemap">HTML Sitemap</a></div>
@@ -166,7 +169,7 @@ def register():
         else:
             try:
                 run("INSERT INTO users(name,phone,email,pw,joined) VALUES(?,?,?,?,?)", name, phone, email,
-                    generate_password_hash(pw), f"{datetime.now():%Y-%m-%d %H:%M}")
+                    generate_password_hash(pw), f"{now():%Y-%m-%d %H:%M}")
                 flash("Account created. Log in to continue."); return redirect(url_for("login"))
             except sqlite3.IntegrityError:
                 flash("That email is already registered. Log in instead.")
@@ -181,7 +184,7 @@ def login():
         u = run("SELECT * FROM users WHERE email=?", request.form["email"].strip().lower()).fetchone()
         if u and check_password_hash(u["pw"], request.form["password"]):
             session.clear(); session["uid"] = u["id"]
-            run("UPDATE users SET logins=logins+1,last_login=? WHERE id=?", f"{datetime.now():%Y-%m-%d %H:%M}", u["id"])
+            run("UPDATE users SET logins=logins+1,last_login=? WHERE id=?", f"{now():%Y-%m-%d %H:%M}", u["id"])
             return redirect(url_for("home"))
         flash("Email or password is incorrect.")
     return page('<form class="card form" method="post"><h2>Log in</h2>' + TOKEN +
@@ -196,7 +199,7 @@ def logout():
 @member
 def basics():
     if request.method == "POST":
-        run("UPDATE users SET accepted=? WHERE id=?", f"{datetime.now():%Y-%m-%d %H:%M}", session["uid"])
+        run("UPDATE users SET accepted=? WHERE id=?", f"{now():%Y-%m-%d %H:%M}", session["uid"])
         return redirect(url_for("home"))
     return page('<h1>Read this before you enter</h1><div class="grid">{% for t,d in basics %}<div class="card"><h3>{{t}}</h3><p>{{d}}</p></div>{% endfor %}</div>'
       '<form method="post">' + TOKEN + '<p><label><input type="checkbox" required> I have read and understood these points.</label></p><button>Enter the website</button></form>', basics=BASICS)
@@ -213,6 +216,7 @@ def home():
     safe = lambda o: json.dumps(o).replace("<", "\\u003c")
     with open(os.path.join(app.root_path, "site.html"), encoding="utf-8") as f:
         html = f.read()
+    me["growth"] = [list(r) for r in run("SELECT substr(joined,1,10), COUNT(*) FROM users GROUP BY 1")]
     html = html.replace("__FOOT__", render_template_string(BASE_FOOT))
     html = html.replace("__CO__", safe(dict(CO, phone=digits if len(digits) == 12 else "")))
     return html.replace("__ME__", safe(me))
@@ -235,9 +239,15 @@ def admin_login():
 def admin():
     q = request.args.get("q", "")
     users = run("SELECT * FROM users WHERE name||phone||email LIKE ? ORDER BY id DESC", f"%{q}%").fetchall()
-    return page("""<h2>Clients ({{users|length}})</h2><form><input name="q" value="{{q}}" placeholder="Search name, mobile or email"></form>
+    return page("""<h2>Clients ({{users|length}})</h2><p><a href="/admin/backup">Download database backup</a></p><div data-growth></div><script>window.GROWTH={{growth|tojson}}</script><form><input name="q" value="{{q}}" placeholder="Search name, mobile or email"></form>
 <div class="scroll"><table><tr><th>Name<th>Mobile<th>Email<th>Registered<th>Last login<th>Logins<th>Basics accepted</tr>
-{% for u in users %}<tr><td><a href="/admin/client/{{u.id}}">{{u.name}}</a><td>{{u.phone}}<td>{{u.email}}<td>{{u.joined}}<td>{{u.last_login or '-'}}<td>{{u.logins}}<td>{{u.accepted or 'No'}}</tr>{% endfor %}</table></div>""", users=users, q=q)
+{% for u in users %}<tr><td><a href="/admin/client/{{u.id}}">{{u.name}}</a><td>{{u.phone}}<td>{{u.email}}<td>{{u.joined}}<td>{{u.last_login or '-'}}<td>{{u.logins}}<td>{{u.accepted or 'No'}}</tr>{% endfor %}</table></div>""", users=users, q=q, growth=[list(r) for r in run("SELECT substr(joined,1,10), COUNT(*) FROM users GROUP BY 1")])
+
+@app.route("/admin/backup")
+@admin_only
+def backup():
+    db = os.environ.get("DB_PATH", "site.db")
+    return send_file(os.path.abspath(db), as_attachment=True, download_name=f"backup-{now():%Y-%m-%d}.db")
 
 @app.route("/admin/client/<int:uid>", methods=["GET", "POST"])
 @admin_only
@@ -270,7 +280,7 @@ def client(uid):
     top = max([abs(m["pnl"]) for m in months.values()] or [0]) or 1
     return page("""<h2>{{u.name}}</h2><p>{{u.phone}}, {{u.email}}</p>
 <p>Total paid: ₹{{'%.2f'|format(pays|sum(attribute='amount'))}}</p>
-<script>window.PNL={{rows|tojson}}</script><div data-pnl></div><h3>Monthly performance</h3><p>Closed trades, grouped by trade date, before charges and taxes.</p><div class="scroll"><table><tr><th>Month<th>Trades<th>Winners<th>Profit / loss<th style="width:35%">Size<th>Paid</tr>
+<script>window.PNL={{rows|tojson}}</script><div data-daily></div><div data-period></div><h3>Monthly performance</h3><p>Closed trades, grouped by trade date, before charges and taxes.</p><div class="scroll"><table><tr><th>Month<th>Trades<th>Winners<th>Profit / loss<th style="width:35%">Size<th>Paid</tr>
 {% for k,m in months|dictsort(reverse=true) %}<tr><td>{{k}}<td>{{m.n}}<td>{{m.wins}}<td class="{{'up' if m.pnl>=0 else 'down'}}">₹{{'%.2f'|format(m.pnl)}}<td><div style="height:10px;width:{{m.pnl|abs/top*100}}%;background:var(--{{'up' if m.pnl>=0 else 'down'}})"></div><td>₹{{'%.2f'|format(m.paid)}}</tr>{% endfor %}</table></div>
 <div class="grid"><form class="card" method="post"><h3>Add payment</h3>""" + TOKEN + """<input type="hidden" name="kind" value="payment"><input type="date" name="day" required><input name="amount" type="number" step="any" placeholder="Amount ₹" required><input name="note" placeholder="Mode or reference"><button>Save payment</button></form>
 <form class="card" method="post"><h3>Add trade</h3>""" + TOKEN + """<input type="hidden" name="kind" value="trade"><input type="date" name="day" required><select name="segment">{% for s in segs %}<option>{{s[0]}}</option>{% endfor %}</select><input name="instrument" placeholder="Instrument" required><select name="side"><option>Buy</option><option>Sell</option></select><input name="qty" type="number" step="any" placeholder="Quantity (units)" required><input name="entry" type="number" step="any" placeholder="Entry price" required><input name="exit" type="number" step="any" placeholder="Exit price (blank if open)"><button>Save trade</button></form></div>
